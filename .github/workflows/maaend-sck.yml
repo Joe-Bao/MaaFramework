@@ -1,0 +1,93 @@
+name: MaaEnd PlayCover integration
+on:
+    push:
+        branches: [feat/maaend-playcover-sck]
+    workflow_dispatch:
+permissions:
+    contents: read
+jobs:
+    integration:
+        runs-on: macos-15
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - uses: actions/checkout@v7
+              with:
+                  repository: MaaXYZ/MXU
+                  ref: 820f267fc4059bedb67c83de6bfbf08917534c2e
+                  path: mxu
+                  persist-credentials: false
+            - uses: actions/checkout@v7
+              with:
+                  repository: MaaXYZ/maa-framework-rs
+                  ref: a6fb8ccb06564ee917e470bd28f6da5f52a8a8a2
+                  path: maa-framework-rs
+                  persist-credentials: false
+            - uses: actions/setup-node@v6
+              with:
+                  node-version: 24
+            - uses: pnpm/action-setup@v6
+              with:
+                  package_json_file: mxu/package.json
+            - uses: dtolnay/rust-toolchain@stable
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  workspaces: mxu/src-tauri -> target
+                  cache-on-failure: true
+            - name: Apply experimental PI support
+              run: |
+                  git -C maa-framework-rs apply ../test/maaend/maa-framework-rs.patch
+                  git -C mxu apply ../test/maaend/MXU-PlayCover.patch
+                  cd mxu
+                  sed -i '' 's/"version": "0.1.0"/"version": "2.13.1"/' package.json src-tauri/tauri.conf.json
+                  sed -i '' 's/^version = "0.1.0"/version = "2.13.1"/' src-tauri/Cargo.toml
+                  pnpm install --frozen-lockfile
+                  node --import tsx --test tests/playCoverController.test.ts
+            - name: Prepare MaaEnd release resources and agents
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh release download v3.5.0 -R MaaEnd/MaaEnd -p MaaEnd-macos-aarch64-v3.5.0.dmg
+                  hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/base" MaaEnd-macos-aarch64-v3.5.0.dmg
+                  ditto "$RUNNER_TEMP/base/MaaEnd.app" MaaEnd-PlayCover.app
+                  hdiutil detach "$RUNNER_TEMP/base"
+                  python3 -m venv "$RUNNER_TEMP/venv"
+                  "$RUNNER_TEMP/venv/bin/pip" install json5
+                  "$RUNNER_TEMP/venv/bin/python" test/maaend/add_profile.py MaaEnd-PlayCover.app/Contents/MacOS
+            - name: Build framework with agent support
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+              run: |
+                  test "$(uname -m)" = arm64
+                  command -v ninja || brew install ninja
+                  git submodule update --init source/MaaUtils
+                  python3 tools/maadeps-download.py arm64-osx
+                  cmake --preset NinjaMulti -DMAADEPS_TRIPLET=maa-arm64-osx \
+                    -DCMAKE_OSX_SYSROOT=macosx -DCMAKE_OSX_ARCHITECTURES=arm64 \
+                    -DMAA_HASH_VERSION="v6.0.0-playcover-${GITHUB_SHA:0:7}" \
+                    -DWITH_BROWSER_CONTROLLER=OFF -DWITH_IOS_CONTROLLER=OFF -DWITH_ADB_CONTROLLER=OFF
+                  cmake --build build --config Release -j 4
+                  cmake --install build --config Release --prefix "$PWD/install"
+            - name: Build MXU with the updated Rust binding
+              working-directory: mxu
+              run: pnpm tauri build --no-bundle --target aarch64-apple-darwin
+            - name: Sign and test the packaged runtime
+              run: |
+                  app=MaaEnd-PlayCover.app
+                  bin="$app/Contents/MacOS"
+                  cp mxu/src-tauri/target/aarch64-apple-darwin/release/mxu "$bin/MaaEnd"
+                  cp -f install/bin/*.dylib "$bin/maafw/"
+                  codesign --force --deep --sign - "$app"
+                  codesign --verify --deep --strict "$app"
+                  lipo "$bin/MaaEnd" -verify_arch arm64
+                  xcrun clang++ -std=c++20 -Iinstall/include test/macos_test/PlayCoverTest.cpp \
+                    -L"$bin/maafw" -lMaaFramework -Wl,-rpath,"$PWD/$bin/maafw" -o "$RUNNER_TEMP/smoke"
+                  "$RUNNER_TEMP/smoke" --smoke
+                  ditto -c -k --keepParent "$app" MaaEnd-PlayCover-SCK-macOS-arm64.zip
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: MaaEnd-PlayCover-SCK-macOS-arm64
+                  path: MaaEnd-PlayCover-SCK-macOS-arm64.zip
+                  compression-level: 0
+                  if-no-files-found: error
