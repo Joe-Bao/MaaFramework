@@ -1,0 +1,53 @@
+name: PlayCover macOS arm64
+on:
+    push:
+        branches: [feat/playcover-screen-capture-kit]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        runs-on: macos-15
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Build arm64 runner and framework
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+              run: |
+                  test "$(uname -m)" = arm64
+                  command -v ninja || brew install ninja
+                  bash test/macos_test/run_playcover.sh --build-only
+            - name: Package standalone test
+              run: |
+                  mkdir PlayCover
+                  cp -R install/bin PlayCover/
+                  cp test/macos_test/PlayCover.command PlayCover/
+                  chmod +x PlayCover/PlayCover.command
+                  find PlayCover/bin -type f -name '*.dylib' -exec codesign --force --sign - {} \;
+                  codesign --force --sign - PlayCover/bin/playcover_test
+                  ditto -c -k --keepParent PlayCover MaaFramework-PlayCover-macOS-arm64.zip
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: PlayCover-macOS-arm64
+                  path: MaaFramework-PlayCover-macOS-arm64.zip
+                  compression-level: 0
+                  if-no-files-found: error
+    verify:
+        needs: build
+        runs-on: macos-15
+        steps:
+            - uses: actions/download-artifact@v4
+              with:
+                  name: PlayCover-macOS-arm64
+            - name: Run from extracted archive without a checkout
+              run: |
+                  ditto -x -k MaaFramework-PlayCover-macOS-arm64.zip "$RUNNER_TEMP/Test Package"
+                  cd "$RUNNER_TEMP/Test Package/PlayCover"
+                  test -x PlayCover.command
+                  bash -n PlayCover.command
+                  lipo -verify_arch arm64 bin/playcover_test
+                  bin/playcover_test --smoke

@@ -8,6 +8,17 @@
 
 int main(int argc, char** argv)
 {
+    if (argc == 2 && std::string(argv[1]) == "--smoke") {
+        for (auto method : { MaaPlayCoverScreencapMethod_PlayTools, MaaPlayCoverScreencapMethod_ScreenCaptureKit }) {
+            auto* controller = MaaPlayCoverControllerCreateV2("127.0.0.1:1717", "maa.playcover", method);
+            if (!controller) {
+                return 1;
+            }
+            MaaControllerDestroy(controller);
+        }
+        std::cout << MaaVersion() << " loaded both PlayCover methods" << std::endl;
+        return 0;
+    }
     if (argc != 3 || (std::string(argv[2]) != "sck" && std::string(argv[2]) != "legacy")) {
         std::cerr << "Usage: playcover_test host:port sck|legacy\n";
         return 2;
