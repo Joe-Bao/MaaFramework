@@ -125,7 +125,7 @@ struct Win32ControllerImpl : public ControllerImpl
     static void init_proto(maajs::ObjectType proto, maajs::FunctionType ctor);
 };
 
-using PlayCoverControllerCtorParam = std::tuple<std::string, std::string>;
+using PlayCoverControllerCtorParam = std::tuple<std::string, std::string, maajs::OptionalParam<MaaPlayCoverScreencapMethod>>;
 
 struct PlayCoverControllerImpl : public ControllerImpl
 {

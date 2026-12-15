@@ -700,10 +700,19 @@
                     "title": "PlayCover 控制器配置",
                     "description": "PlayCover 控制器的具体配置（仅 macOS）",
                     "properties": {
+                        "screencap": {
+                            "type": "string",
+                            "title": "截图方式",
+                            "enum": [
+                                "PlayTools",
+                                "ScreenCaptureKit"
+                            ],
+                            "default": "PlayTools"
+                        },
                         "uuid": {
                             "type": "string",
-                            "title": "Bundle Identifier",
-                            "description": "可选。目标应用的 Bundle Identifier，不提供则使用默认 maa.playcover，仅作为控制器标识符，与被操控应用无关",
+                            "title": "控制器标识符",
+                            "description": "可选。默认 maa.playcover，仅作为控制器标识符，与被操控应用无关",
                             "examples": [
                                 "com.hypergryph.arknights"
                             ]

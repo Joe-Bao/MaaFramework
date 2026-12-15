@@ -40,13 +40,17 @@ extern "C"
      * @brief Create a PlayCover controller for macOS.
      *
      * @param address The PlayTools service address in "host:port" format.
-     * @param uuid The application bundle identifier (e.g., "com.hypergryph.arknights").
+     * @param uuid Controller identifier. PlayTools supplies the running application bundle identifier.
      * @return The controller handle, or nullptr on failure.
      *
      * @note This controller is designed for PlayCover on macOS.
-     * @note Some features are not supported: start_app, input_text, click_key, key_down, key_up, scroll.
+     * @note Some features are not supported: input_text, click_key, key_down, key_up, scroll.
      */
     MAA_FRAMEWORK_API MaaController* MaaPlayCoverControllerCreate(const char* address, const char* uuid);
+
+    /// Select PlayTools (legacy default) or ScreenCaptureKit for capture.
+    MAA_FRAMEWORK_API MaaController*
+        MaaPlayCoverControllerCreateV2(const char* address, const char* uuid, MaaPlayCoverScreencapMethod screencap_method);
 
     /**
      * @brief Create a macOS controller for native macOS applications.
@@ -373,6 +377,7 @@ extern "C"
      * @note For Win32 controllers, this restores window position (removes topmost) and unblocks user input.
      * @note For HarmonyOS controllers, this attempts temporary-file cleanup while keeping the device connection and monitor alive
      * (the monitor is stopped on destruction or explicit reconnect).
+     * @note PlayCover releases its ScreenCaptureKit stream. The next capture starts a new stream.
      * @note For other controllers, this is a no-op that always succeeds.
      */
     MAA_FRAMEWORK_API MaaCtrlId MaaControllerPostInactive(MaaController* ctrl);

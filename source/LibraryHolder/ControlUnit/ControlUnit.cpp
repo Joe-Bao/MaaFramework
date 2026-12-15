@@ -118,8 +118,10 @@ std::shared_ptr<MAA_CTRL_UNIT_NS::Win32ControlUnitAPI> Win32ControlUnitLibraryHo
     return std::shared_ptr<MAA_CTRL_UNIT_NS::Win32ControlUnitAPI>(control_unit_handle, destroy_control_unit_func);
 }
 
-std::shared_ptr<MAA_CTRL_UNIT_NS::ControlUnitAPI>
-    PlayCoverControlUnitLibraryHolder::create_control_unit(const char* address, const char* uuid)
+std::shared_ptr<MAA_CTRL_UNIT_NS::ControlUnitAPI> PlayCoverControlUnitLibraryHolder::create_control_unit(
+    const char* address,
+    const char* uuid,
+    MaaPlayCoverScreencapMethod screencap_method)
 {
     if (!load_library(library_dir() / libname_)) {
         LogError << "Failed to load library" << VAR(library_dir()) << VAR(libname_);
@@ -128,19 +130,28 @@ std::shared_ptr<MAA_CTRL_UNIT_NS::ControlUnitAPI>
 
     check_version<PlayCoverControlUnitLibraryHolder, decltype(MaaPlayCoverControlUnitGetVersion)>(version_func_name_);
 
-    auto create_control_unit_func = get_function<decltype(MaaPlayCoverControlUnitCreate)>(create_func_name_);
-    if (!create_control_unit_func) {
-        LogError << "Failed to get function create_control_unit";
-        return nullptr;
-    }
-
     auto destroy_control_unit_func = get_function<decltype(MaaPlayCoverControlUnitDestroy)>(destroy_func_name_);
     if (!destroy_control_unit_func) {
         LogError << "Failed to get function destroy_control_unit";
         return nullptr;
     }
 
-    auto control_unit_handle = create_control_unit_func(address, uuid);
+    MaaControlUnitHandle control_unit_handle = nullptr;
+    if (screencap_method == MaaPlayCoverScreencapMethod_PlayTools) {
+        auto create = get_function<decltype(MaaPlayCoverControlUnitCreate)>(create_func_name_);
+        if (!create) {
+            return nullptr;
+        }
+        control_unit_handle = create(address, uuid);
+    }
+    else {
+        auto create = get_function<decltype(MaaPlayCoverControlUnitCreateV2)>("MaaPlayCoverControlUnitCreateV2");
+        if (!create) {
+            LogError << "PlayCover control unit does not support capture selection";
+            return nullptr;
+        }
+        control_unit_handle = create(address, uuid, screencap_method);
+    }
 
     if (!control_unit_handle) {
         LogError << "Failed to create control unit";

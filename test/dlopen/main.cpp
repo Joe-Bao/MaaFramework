@@ -40,10 +40,12 @@ int main()
 #ifdef WITH_PLAYCOVER_CONTROLLER
 
     std::cout << "********** PlayCoverControlUnitLibraryHolder::create_control_unit **********" << std::endl;
-    auto playcover_handle = MAA_NS::PlayCoverControlUnitLibraryHolder::create_control_unit("127.0.0.1:1717", "com.example.app");
-    if (!playcover_handle) {
-        std::cerr << "Failed to create playcover control unit" << std::endl;
-        return -1;
+    for (auto method : { MaaPlayCoverScreencapMethod_PlayTools, MaaPlayCoverScreencapMethod_ScreenCaptureKit }) {
+        auto playcover_handle = MAA_NS::PlayCoverControlUnitLibraryHolder::create_control_unit("127.0.0.1:1717", "com.example.app", method);
+        if (!playcover_handle) {
+            std::cerr << "Failed to create PlayCover control unit for method " << method << std::endl;
+            return -1;
+        }
     }
 
 #endif

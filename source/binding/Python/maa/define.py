@@ -60,6 +60,8 @@ __all__ = [
     "MaaAdbInputMethod",
     "MaaWin32ScreencapMethod",
     "MaaWin32InputMethod",
+    "MaaPlayCoverScreencapMethod",
+    "MaaPlayCoverScreencapMethodEnum",
     "MaaMacOSScreencapMethod",
     "MaaMacOSInputMethod",
     "MaaLinuxScreencapMethod",
@@ -546,6 +548,14 @@ class MaaWin32InputMethodEnum(IntEnum):
     PostMessageWithWindowPos = 1 << 8
     Interception = 1 << 9
     AnchoredTouch = 1 << 10
+
+
+MaaPlayCoverScreencapMethod = ctypes.c_uint64
+
+
+class MaaPlayCoverScreencapMethodEnum(IntEnum):
+    PlayTools = 1
+    ScreenCaptureKit = 1 << 1
 
 
 MaaMacOSScreencapMethod = ctypes.c_uint64

@@ -291,7 +291,7 @@ declare global {
         }
 
         class PlayCoverController extends Controller {
-            constructor(address: string, uuid: string)
+            constructor(address: string, uuid: string, screencap_method?: ScreencapOrInputMethods)
         }
 
         class MacOSController extends Controller {

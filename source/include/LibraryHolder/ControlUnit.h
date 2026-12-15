@@ -66,7 +66,8 @@ private:
 class PlayCoverControlUnitLibraryHolder : public LibraryHolder<PlayCoverControlUnitLibraryHolder>
 {
 public:
-    static std::shared_ptr<MAA_CTRL_UNIT_NS::ControlUnitAPI> create_control_unit(const char* address, const char* uuid);
+    static std::shared_ptr<MAA_CTRL_UNIT_NS::ControlUnitAPI>
+        create_control_unit(const char* address, const char* uuid, MaaPlayCoverScreencapMethod screencap_method);
 
 private:
     inline static const std::filesystem::path libname_ = MAA_NS::path("MaaPlayCoverControlUnit");

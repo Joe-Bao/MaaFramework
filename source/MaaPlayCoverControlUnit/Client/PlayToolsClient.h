@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <string>
 #include <utility>
@@ -32,6 +33,16 @@ public:
     void close();
     bool connected() const;
 
+    struct WindowInfo
+    {
+        std::string bundle_id;
+        uint16_t port = 0;
+        std::array<uint16_t, 8> rect { };
+        int width = 0;
+        int height = 0;
+    };
+
+    bool fetch_window_info(WindowInfo& info);
     bool screencap(std::vector<uint8_t>& buffer, int& width, int& height);
     bool touch(TouchPhase phase, int x, int y, int contact);
     bool terminate();
@@ -47,6 +58,7 @@ private:
 
     boost::asio::io_context context_;
     boost::asio::ip::tcp::socket socket_;
+    uint32_t version_ = 0;
     std::string address_;
     std::pair<int, int> screen_size_ { 0, 0 };
 };

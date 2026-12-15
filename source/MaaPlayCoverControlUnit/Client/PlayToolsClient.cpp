@@ -1,5 +1,6 @@
 #include "PlayToolsClient.h"
 
+#include <algorithm>
 #include <array>
 #include <boost/asio.hpp>
 #include <cstring>
@@ -149,6 +150,7 @@ bool PlayToolsClient::check_version()
         return false;
     }
 
+    version_ = version;
     LogInfo << "PlayTools version:" << version;
     return true;
 }
@@ -179,6 +181,64 @@ bool PlayToolsClient::fetch_screen_size(int& width, int& height)
     height = ntohs(h);
 
     LogInfo << "Screen size:" << width << "x" << height;
+    return true;
+}
+
+bool PlayToolsClient::fetch_window_info(WindowInfo& info)
+{
+    if (!open()) {
+        return false;
+    }
+    // Older servers silently ignore unknown commands, so reading their reply would block.
+    if (version_ < 3) {
+        LogError << "ScreenCaptureKit requires PlayTools protocol 3 or later" << VAR(version_);
+        return false;
+    }
+
+    info.width = screen_size_.first;
+    info.height = screen_size_.second;
+    boost::system::error_code ec;
+    info.port = socket_.remote_endpoint(ec).port();
+    if (ec) {
+        LogError << "Cannot get PlayTools endpoint:" << ec.message();
+        return false;
+    }
+
+    constexpr char rect[] = { 0, 4, 'R', 'E', 'C', 'T' };
+    constexpr char bundle[] = { 0, 4, 'B', 'N', 'D', 'L' };
+    uint32_t length = 0;
+    boost::asio::write(socket_, boost::asio::buffer(rect), ec);
+    if (!ec) {
+        boost::asio::read(socket_, boost::asio::buffer(info.rect), ec);
+    }
+    if (!ec) {
+        boost::asio::write(socket_, boost::asio::buffer(bundle), ec);
+    }
+    if (!ec) {
+        boost::asio::read(socket_, boost::asio::buffer(&length, sizeof(length)), ec);
+    }
+    length = ntohl(length);
+    if (ec || !length) {
+        LogError << "Invalid PlayTools window metadata" << VAR(length) << ec.message();
+        close();
+        return false;
+    }
+    std::array<char, 256> chunk;
+    info.bundle_id.clear();
+    while (length > 0) {
+        auto count = std::min<size_t>(length, chunk.size());
+        boost::asio::read(socket_, boost::asio::buffer(chunk.data(), count), ec);
+        if (ec) {
+            LogError << "Cannot read PlayTools bundle identifier:" << ec.message();
+            close();
+            return false;
+        }
+        info.bundle_id.append(chunk.data(), count);
+        length -= static_cast<uint32_t>(count);
+    }
+    for (auto& value : info.rect) {
+        value = ntohs(value);
+    }
     return true;
 }
 

@@ -12,6 +12,11 @@ const char* MaaPlayCoverControlUnitGetVersion()
 
 MaaControlUnitHandle MaaPlayCoverControlUnitCreate(const char* address, const char* uuid)
 {
+    return MaaPlayCoverControlUnitCreateV2(address, uuid, MaaPlayCoverScreencapMethod_PlayTools);
+}
+
+MaaControlUnitHandle MaaPlayCoverControlUnitCreateV2(const char* address, const char* uuid, MaaPlayCoverScreencapMethod screencap_method)
+{
     using namespace MAA_CTRL_UNIT_NS;
 
     LogFunc << VAR(address) << VAR(uuid);
@@ -21,7 +26,12 @@ MaaControlUnitHandle MaaPlayCoverControlUnitCreate(const char* address, const ch
         return nullptr;
     }
 
-    auto unit_mgr = std::make_unique<PlayCoverControlUnitMgr>(address, uuid);
+    if (screencap_method != MaaPlayCoverScreencapMethod_PlayTools && screencap_method != MaaPlayCoverScreencapMethod_ScreenCaptureKit) {
+        LogError << "Invalid PlayCover screencap method" << VAR(screencap_method);
+        return nullptr;
+    }
+
+    auto unit_mgr = std::make_unique<PlayCoverControlUnitMgr>(address, uuid, screencap_method);
     return unit_mgr.release();
 }
 

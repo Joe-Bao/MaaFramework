@@ -157,6 +157,7 @@ declare global {
          * |-----------------|-----------|---------------|--------------------|--------------------|----------------------------------|
          * | ScreenCaptureKit| Very Fast | High          | Screen Recording   | Yes                | Requires macOS 14.0+             |
          */
+        const PlayCoverScreencapMethod: Record<'PlayTools' | 'ScreenCaptureKit', ScreencapOrInputMethods>
         const MacOSScreencapMethod: Record<'ScreenCaptureKit', ScreencapOrInputMethods>
 
         /**

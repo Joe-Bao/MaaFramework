@@ -13,11 +13,12 @@
 MAA_CTRL_UNIT_NS_BEGIN
 
 class PlayToolsClient;
+class PlayCoverStream;
 
 class PlayCoverControlUnitMgr : public ControlUnitAPI
 {
 public:
-    PlayCoverControlUnitMgr(std::string address, std::string uuid);
+    PlayCoverControlUnitMgr(std::string address, std::string uuid, MaaPlayCoverScreencapMethod method);
     virtual ~PlayCoverControlUnitMgr() override;
 
 public:
@@ -51,6 +52,8 @@ public:
 
 private:
     std::unique_ptr<PlayToolsClient> client_;
+    MaaPlayCoverScreencapMethod method_;
+    std::unique_ptr<PlayCoverStream> stream_;
     std::string address_;
     std::string uuid_;
     std::unordered_map<int, std::pair<int, int>> last_touch_points_;

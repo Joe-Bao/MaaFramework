@@ -20,6 +20,11 @@ MaaController* MaaPlayCoverControllerCreate(const char*, const char*)
     return nullptr;
 }
 
+MaaController* MaaPlayCoverControllerCreateV2(const char* address, const char* uuid, MaaPlayCoverScreencapMethod)
+{
+    return MaaPlayCoverControllerCreate(address, uuid);
+}
+
 MaaController* MaaMacOSControllerCreate(uint32_t, MaaMacOSScreencapMethod, MaaMacOSInputMethod)
 {
     LogError << "MaaAgentServer Not implement this API, Please use MaaFramework";

@@ -585,8 +585,8 @@ maajs::ValueType load_win32_controller(maajs::EnvType env)
 
 PlayCoverControllerImpl* PlayCoverControllerImpl::ctor(const maajs::CallbackInfo& info)
 {
-    auto [address, uuid] = maajs::UnWrapArgs<PlayCoverControllerCtorParam, void>(info);
-    auto ctrl = MaaPlayCoverControllerCreate(address.c_str(), uuid.c_str());
+    auto [address, uuid, method] = maajs::UnWrapArgs<PlayCoverControllerCtorParam, void>(info);
+    auto ctrl = MaaPlayCoverControllerCreateV2(address.c_str(), uuid.c_str(), method.value_or(MaaPlayCoverScreencapMethod_PlayTools));
     if (!ctrl) {
         return nullptr;
     }

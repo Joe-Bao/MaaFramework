@@ -75,6 +75,11 @@ MaaController* MaaWin32ControllerCreate(
 
 MaaController* MaaPlayCoverControllerCreate(const char* address, const char* uuid)
 {
+    return MaaPlayCoverControllerCreateV2(address, uuid, MaaPlayCoverScreencapMethod_PlayTools);
+}
+
+MaaController* MaaPlayCoverControllerCreateV2(const char* address, const char* uuid, MaaPlayCoverScreencapMethod screencap_method)
+{
     LogFunc << VAR(address) << VAR(uuid);
 
     if (!address) {
@@ -87,7 +92,7 @@ MaaController* MaaPlayCoverControllerCreate(const char* address, const char* uui
         return nullptr;
     }
 
-    auto control_unit = MAA_NS::PlayCoverControlUnitLibraryHolder::create_control_unit(address, uuid);
+    auto control_unit = MAA_NS::PlayCoverControlUnitLibraryHolder::create_control_unit(address, uuid, screencap_method);
 
     if (!control_unit) {
         LogError << "Failed to create control unit";

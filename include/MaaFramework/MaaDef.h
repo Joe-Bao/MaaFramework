@@ -476,6 +476,11 @@ typedef uint64_t MaaWin32InputMethod;
 #define MaaWin32InputMethod_Interception (1ULL << 9)
 #define MaaWin32InputMethod_AnchoredTouch (1ULL << 10)
 
+// Select one PlayCover capture method. Input always uses PlayTools.
+typedef uint64_t MaaPlayCoverScreencapMethod;
+#define MaaPlayCoverScreencapMethod_PlayTools 1ULL
+#define MaaPlayCoverScreencapMethod_ScreenCaptureKit (1ULL << 1)
+
 // MaaMacOSScreencapMethod:
 /**
  * @brief macOS screencap method

@@ -88,6 +88,14 @@ static maajs::ValueType load_win32_input_method(maajs::EnvType env)
     return obj;
 }
 
+static maajs::ValueType load_playcover_screencap_method(maajs::EnvType env)
+{
+    auto obj = maajs::ObjectType::New(env);
+    DEM(MaaPlayCoverScreencapMethod, PlayTools);
+    DEM(MaaPlayCoverScreencapMethod, ScreenCaptureKit);
+    return obj;
+}
+
 static maajs::ValueType load_macos_screencap_method(maajs::EnvType env)
 {
     auto obj = maajs::ObjectType::New(env);
@@ -263,6 +271,7 @@ std::map<std::string, maajs::ValueType> load_constant(maajs::EnvType env)
         { "AdbInputMethod", load_adb_input_method(env) },
         { "Win32ScreencapMethod", load_win32_screencap_method(env) },
         { "Win32InputMethod", load_win32_input_method(env) },
+        { "PlayCoverScreencapMethod", load_playcover_screencap_method(env) },
         { "MacOSScreencapMethod", load_macos_screencap_method(env) },
         { "MacOSInputMethod", load_macos_input_method(env) },
         { "LinuxScreencapMethod", load_linux_screencap_method(env) },

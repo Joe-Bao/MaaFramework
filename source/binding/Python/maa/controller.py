@@ -958,12 +958,14 @@ class PlayCoverController(Controller):
         self,
         address: str,
         uuid: str,
+        screencap_method: int = MaaPlayCoverScreencapMethodEnum.PlayTools,
     ):
         """创建 PlayCover 控制器 / Create PlayCover controller
 
         Args:
             address: PlayTools 服务地址 (host:port) / PlayTools service endpoint (host:port)
-            uuid: 目标应用 bundle identifier / Target app bundle identifier
+            uuid: 控制器标识符 / Controller identifier
+            screencap_method: PlayTools (default) or ScreenCaptureKit
 
         Raises:
             RuntimeError: 如果创建失败
@@ -971,19 +973,21 @@ class PlayCoverController(Controller):
         super().__init__()
         self._set_playcover_api_properties()
 
-        self._handle = Library.framework().MaaPlayCoverControllerCreate(
+        self._handle = Library.framework().MaaPlayCoverControllerCreateV2(
             address.encode(),
             uuid.encode(),
+            MaaPlayCoverScreencapMethod(screencap_method),
         )
 
         if not self._handle:
             raise RuntimeError("Failed to create PlayCover controller.")
 
     def _set_playcover_api_properties(self):
-        Library.framework().MaaPlayCoverControllerCreate.restype = MaaControllerHandle
-        Library.framework().MaaPlayCoverControllerCreate.argtypes = [
+        Library.framework().MaaPlayCoverControllerCreateV2.restype = MaaControllerHandle
+        Library.framework().MaaPlayCoverControllerCreateV2.argtypes = [
             ctypes.c_char_p,
             ctypes.c_char_p,
+            MaaPlayCoverScreencapMethod,
         ]
 
 

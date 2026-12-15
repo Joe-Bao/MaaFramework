@@ -4,13 +4,15 @@
 #include "MaaUtils/NoWarningCV.hpp"
 
 #include "Client/PlayToolsClient.h"
+#include "Screencap/PlayCoverStream.h"
 
 #include "MacOS/MacOSAppLifecycle.h"
 
 MAA_CTRL_UNIT_NS_BEGIN
 
-PlayCoverControlUnitMgr::PlayCoverControlUnitMgr(std::string address, std::string uuid)
+PlayCoverControlUnitMgr::PlayCoverControlUnitMgr(std::string address, std::string uuid, MaaPlayCoverScreencapMethod method)
     : client_(std::make_unique<PlayToolsClient>())
+    , method_(method)
     , address_(std::move(address))
     , uuid_(std::move(uuid))
 {
@@ -30,6 +32,7 @@ bool PlayCoverControlUnitMgr::connect()
     }
 
     LogFunc << VAR(address_);
+    stream_.reset();
     return client_->connect(address_);
 }
 
@@ -67,6 +70,7 @@ bool PlayCoverControlUnitMgr::stop_app(const std::string& intent)
 
     LogInfo << "stop_app" << VAR(intent);
     std::ignore = intent;
+    stream_.reset();
     return client_->terminate();
 }
 
@@ -78,6 +82,17 @@ bool PlayCoverControlUnitMgr::screencap(cv::Mat& image)
     }
 
     LogTrace;
+
+    if (method_ == MaaPlayCoverScreencapMethod_ScreenCaptureKit) {
+        if (!stream_ || stream_->stopped()) {
+            PlayToolsClient::WindowInfo info;
+            if (!client_->fetch_window_info(info)) {
+                return false;
+            }
+            stream_ = PlayCoverStream::create(info);
+        }
+        return stream_ && stream_->capture(image);
+    }
 
     std::vector<uint8_t> buffer;
     int width = 0, height = 0;
@@ -208,6 +223,7 @@ bool PlayCoverControlUnitMgr::key_up(int key)
 
 bool PlayCoverControlUnitMgr::inactive()
 {
+    stream_.reset();
     return true;
 }
 
